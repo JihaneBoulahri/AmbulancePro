@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Demandes à traiter · AmbulancePro</title></head>
+<body>
+<section>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div><h1>Demandes à traiter</h1><p class="sub">Urgences d'abord, puis par date prévue.</p></div>
+        <a class="btn" th:href="@{/planning/urgence}">Saisir une urgence</a>
+    </div>
+    <div class="card table-wrap">
+        <p class="empty" th:if="${demandes.isEmpty()}">Aucune demande en attente. 🎉</p>
+        <table th:unless="${demandes.isEmpty()}">
+            <thead><tr><th>N°</th><th>Prévue le</th><th>Patient</th><th>Établissement</th><th>Conditions</th><th>Statut</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${demandes}">
+                <td><span th:text="${d.numero}">DT</span> <span class="badge b-urgent" th:if="${d.urgent}">URGENT</span></td>
+                <td th:text="${#temporals.format(d.dateHeurePrevue, 'dd/MM/yyyy HH:mm')}">date</td>
+                <td th:text="${d.patient.nomComplet}">patient</td>
+                <td th:text="${d.etablissement.nom}">étab</td>
+                <td><span th:text="${d.condition.position.libelle}">assis</span>
+                    <span class="hint" th:each="a : ${d.condition.appareillages}" th:text="${' · ' + a.libelle}"></span></td>
+                <td><span class="badge" th:classappend="'b-' + ${d.statut}" th:text="${d.statut.libelle}">statut</span>
+                    <div class="hint" th:if="${d.traiteePar}" th:text="${'par ' + d.traiteePar.nomComplet}"></div></td>
+                <td><a class="btn btn-sm btn-blue" th:href="@{/planning/demandes/{id}(id=${d.id})}">Traiter</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

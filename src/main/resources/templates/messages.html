@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Messages envoyés · AmbulancePro</title></head>
+<body>
+<section>
+    <h1>Messages envoyés</h1>
+    <p class="sub">Confirmations aux établissements, transmissions aux partenaires et factures électroniques.</p>
+    <p class="empty" th:if="${messages.isEmpty()}">Aucun message pour l'instant.</p>
+    <div class="card" th:each="m : ${messages}">
+        <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+            <strong th:text="${m.sujet}">Sujet</strong>
+            <span class="sub" style="margin:0" th:text="${#temporals.format(m.dateEnvoi, 'dd/MM/yyyy HH:mm')}">date</span>
+        </div>
+        <div class="hint">À : <span th:text="${m.destinataire ?: '(adresse non renseignée)'}">dest</span></div>
+        <pre class="message" th:text="${m.contenu}">contenu</pre>
+    </div>
+</section>
+</body>
+</html>

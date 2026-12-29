@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Mes demandes · AmbulancePro</title></head>
+<body>
+<section>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap">
+        <div><h1>Mes demandes</h1><p class="sub">Demandes non urgentes que vous avez saisies.</p></div>
+        <a class="btn" th:href="@{/operateur/demandes/nouvelle}">Saisir une demande</a>
+    </div>
+    <div class="card table-wrap">
+        <p class="empty" th:if="${demandes.isEmpty()}">Aucune demande saisie.</p>
+        <table th:unless="${demandes.isEmpty()}">
+            <thead><tr><th>N°</th><th>Prévue le</th><th>Patient</th><th>Établissement</th><th>Trajet</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${demandes}">
+                <td th:text="${d.numero}">DT</td>
+                <td th:text="${#temporals.format(d.dateHeurePrevue, 'dd/MM/yyyy HH:mm')}">date</td>
+                <td th:text="${d.patient.nomComplet}">patient</td>
+                <td><span th:text="${d.etablissement.nom}">étab</span>
+                    <span class="badge b-A_VALIDER" th:if="${d.etablissement.statut.name() == 'A_VALIDER'}">à valider</span></td>
+                <td th:text="${d.depart.ville + ' → ' + d.arrivee.ville}">trajet</td>
+                <td><span class="badge" th:classappend="'b-' + ${d.statut}" th:text="${d.statut.libelle}">statut</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Erreur · AmbulancePro</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-page">
+    <div class="login-box card">
+        <h1 th:text="${status == 404} ? 'Page introuvable' : 'Une erreur est survenue'">Erreur</h1>
+        <p class="sub" th:text="${status == 404} ? 'Cette page n’existe pas.' : 'Réessayez ; si le problème persiste, contactez un administrateur.'">…</p>
+        <a class="btn btn-secondary" th:href="@{/}">Retour au tableau de bord</a>
+    </div>
+</div>
+</body>
+</html>

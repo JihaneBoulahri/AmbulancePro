@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion · AmbulancePro</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<div class="login-page">
+    <div class="login-box">
+        <div class="brand"><span class="brand-mark">+</span> AmbulancePro</div>
+        <div class="card">
+            <h1>Connexion</h1>
+            <p class="sub">Espace réservé au personnel d'AmbulancePro.</p>
+
+            <div class="flash flash-erreur" th:if="${param.erreur}">Identifiant ou mot de passe incorrect.
+                Après 3 échecs, le compte est bloqué.</div>
+            <div class="flash flash-erreur" th:if="${param.bloque}">Ce compte est bloqué.
+                Contactez un administrateur pour le débloquer.</div>
+            <div class="flash flash-ok" th:if="${param.deconnecte}">Vous êtes déconnecté.</div>
+
+            <form class="stack" th:action="@{/connexion}" method="post">
+                <div>
+                    <label for="login">Identifiant</label>
+                    <input type="text" id="login" name="login" autocomplete="username" required autofocus>
+                </div>
+                <div>
+                    <label for="motDePasse">Mot de passe</label>
+                    <input type="password" id="motDePasse" name="motDePasse" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="btn" style="width:100%">Se connecter</button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

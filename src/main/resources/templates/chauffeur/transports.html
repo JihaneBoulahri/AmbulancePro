@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Mes transports · AmbulancePro</title></head>
+<body>
+<section>
+    <h1>Mes transports</h1>
+    <p class="sub">Déclarez le début au lieu de départ et la fin une fois la personne déposée.</p>
+
+    <h2>À réaliser</h2>
+    <p class="empty" th:if="${aRealiser.isEmpty()}">Aucun transport prévu.</p>
+    <div class="card" th:each="t : ${aRealiser}">
+        <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+            <h3><span th:text="${#temporals.format(t.demande.dateHeurePrevue, 'dd/MM HH:mm')}">date</span> —
+                <span th:text="${t.demande.patient.nomComplet}">patient</span>
+                <span class="badge b-urgent" th:if="${t.demande.urgent}">URGENT</span></h3>
+            <span class="badge" th:classappend="'b-' + ${t.statut}" th:text="${t.statut.libelle}">statut</span>
+        </div>
+        <dl class="kv">
+            <dt>Départ</dt><dd th:text="${t.demande.depart.formater()}">d</dd>
+            <dt>Arrivée</dt><dd th:text="${t.demande.arrivee.formater()}">a</dd>
+            <dt>Véhicule</dt><dd th:text="${t.vehicule.immatriculation + ' — ' + t.vehicule.type.libelle}">v</dd>
+            <dt>Conditions</dt><dd><span th:text="${t.demande.condition.position.libelle}"></span>
+                <span th:each="a : ${t.demande.condition.appareillages}" th:text="${' · ' + a.libelle}"></span></dd>
+            <dt>Votre rôle</dt><dd th:text="${t.principal.id == chauffeur.id} ? 'Chauffeur principal' : 'Chauffeur remplaçant (si le principal est absent)'">rôle</dd>
+            <dt>Tél. patient</dt><dd th:text="${t.demande.patient.telephone ?: '—'}">tel</dd>
+        </dl>
+        <div class="actions">
+            <form th:if="${t.statut.name() == 'PLANIFIE'}" class="inline" th:action="@{/chauffeur/transports/{id}/debut(id=${t.id})}" method="post">
+                <button type="submit" class="btn btn-blue">Déclarer le début du transport</button>
+            </form>
+            <form th:if="${t.statut.name() == 'EN_COURS'}" class="inline" th:action="@{/chauffeur/transports/{id}/fin(id=${t.id})}" method="post">
+                <button type="submit" class="btn">Déclarer la fin du transport</button>
+            </form>
+            <span class="hint" th:if="${t.dateHeureDebut}" th:text="${'Débuté à ' + #temporals.format(t.dateHeureDebut, 'HH:mm')}"></span>
+        </div>
+    </div>
+
+    <h2>Réalisés</h2>
+    <p class="empty" th:if="${realises.isEmpty()}">Aucun transport réalisé.</p>
+    <div class="card" th:each="t : ${realises}">
+        <div style="display:flex;justify-content:space-between;gap:1rem;flex-wrap:wrap">
+            <h3><span th:text="${#temporals.format(t.demande.dateHeurePrevue, 'dd/MM HH:mm')}">date</span> —
+                <span th:text="${t.demande.patient.nomComplet}">patient</span></h3>
+            <span class="badge" th:classappend="'b-' + ${t.statut}" th:text="${t.statut.libelle}">statut</span>
+        </div>
+        <p class="hint" th:text="${t.demande.depart.ville + ' → ' + t.demande.arrivee.ville + ' · de '
+            + #temporals.format(t.dateHeureDebut, 'HH:mm') + ' à ' + #temporals.format(t.dateHeureFin, 'HH:mm')}">…</p>
+        <form th:if="${t.statut.name() == 'TERMINE'}" class="inline-form" th:action="@{/chauffeur/transports/{id}/infos(id=${t.id})}" method="post">
+            <div style="max-width:140px"><label th:for="${'retard-' + t.id}">Retard (min)</label>
+                <input type="number" th:id="${'retard-' + t.id}" name="retard" min="0" th:value="${t.retardMinutes}"></div>
+            <div><label th:for="${'commentaires-' + t.id}">Commentaires</label>
+                <input type="text" th:id="${'commentaires-' + t.id}" name="commentaires" th:value="${t.commentaires}" placeholder="facultatif"></div>
+            <button type="submit" class="btn btn-secondary">Enregistrer les indications</button>
+        </form>
+        <p th:if="${t.statut.name() == 'FACTURE'}" class="hint"
+           th:text="${'Retard : ' + (t.retardMinutes ?: 0) + ' min' + (t.commentaires != null ? ' · ' + t.commentaires : '')}"></p>
+    </div>
+</section>
+</body>
+</html>

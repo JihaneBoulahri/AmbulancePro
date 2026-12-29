@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:fragment="page(titre, contenu)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:replace="${titre}">AmbulancePro</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}">
+        <span class="brand-mark">+</span> AmbulancePro
+    </a>
+    <div class="user" sec:authorize="isAuthenticated()">
+        <span class="user-name" th:text="${employeCourant}">Utilisateur</span>
+        <span class="role-chip" th:each="r : ${rolesCourants}" th:text="${r.libelle}">rôle</span>
+        <form th:action="@{/deconnexion}" method="post">
+            <button type="submit" class="btn btn-ghost">Se déconnecter</button>
+        </form>
+    </div>
+</header>
+
+<div class="shell">
+    <nav class="sidebar" sec:authorize="isAuthenticated()">
+        <a th:href="@{/}" th:classappend="${#strings.equals(menu, 'accueil')} ? 'active'">Tableau de bord</a>
+
+        <div sec:authorize="hasRole('OPERATEUR')">
+            <p class="nav-title">Opérateur</p>
+            <a th:href="@{/operateur/demandes/nouvelle}" th:classappend="${#strings.equals(menu, 'op-nouvelle')} ? 'active'">Saisir une demande</a>
+            <a th:href="@{/operateur}" th:classappend="${#strings.equals(menu, 'op-liste')} ? 'active'">Mes demandes</a>
+        </div>
+
+        <div sec:authorize="hasRole('PLANNING')">
+            <p class="nav-title">Service planning</p>
+            <a th:href="@{/planning}" th:classappend="${#strings.equals(menu, 'pl-liste')} ? 'active'">Demandes à traiter</a>
+            <a th:href="@{/planning/urgence}" th:classappend="${#strings.equals(menu, 'pl-urgence')} ? 'active'">Saisir une urgence</a>
+            <a th:href="@{/planning/historique}" th:classappend="${#strings.equals(menu, 'pl-historique')} ? 'active'">Toutes les demandes</a>
+        </div>
+
+        <div sec:authorize="hasRole('CHAUFFEUR')">
+            <p class="nav-title">Chauffeur</p>
+            <a th:href="@{/chauffeur}" th:classappend="${#strings.equals(menu, 'ch-liste')} ? 'active'">Mes transports</a>
+        </div>
+
+        <div sec:authorize="hasRole('FACTURATION')">
+            <p class="nav-title">Service facturation</p>
+            <a th:href="@{/facturation}" th:classappend="${#strings.equals(menu, 'fa-factures')} ? 'active'">Facturation</a>
+            <a th:href="@{/facturation/etablissements}" th:classappend="${#strings.equals(menu, 'fa-etab')} ? 'active'">Établissements</a>
+        </div>
+
+        <div sec:authorize="hasRole('ADMIN')">
+            <p class="nav-title">Administration</p>
+            <a th:href="@{/admin/comptes}" th:classappend="${#strings.equals(menu, 'ad-comptes')} ? 'active'">Comptes et rôles</a>
+            <a th:href="@{/admin/sessions}" th:classappend="${#strings.equals(menu, 'ad-sessions')} ? 'active'">Sessions</a>
+        </div>
+
+        <p class="nav-title">Messagerie</p>
+        <a th:href="@{/messages}" th:classappend="${#strings.equals(menu, 'messages')} ? 'active'">Messages envoyés</a>
+    </nav>
+
+    <main class="content">
+        <div class="flash flash-ok" th:if="${succes}" th:text="${succes}">Succès</div>
+        <div class="flash flash-erreur" th:if="${erreur}" th:text="${erreur}">Erreur</div>
+        <div th:replace="${contenu}">Contenu</div>
+    </main>
+</div>
+</body>
+</html>

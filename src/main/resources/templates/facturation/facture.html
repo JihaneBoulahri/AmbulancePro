@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Facture · AmbulancePro</title></head>
+<body>
+<section>
+    <p><a th:href="@{/facturation}">← Facturation</a></p>
+    <h1>Facture <span th:text="${f.numero}">FA</span>
+        <span class="badge" th:classappend="'b-' + ${f.statut}" th:text="${f.statut.libelle}">s</span></h1>
+    <p class="sub" th:text="${'Générée le ' + #temporals.format(f.date, 'dd/MM/yyyy') + ' par ' + f.generePar.nomComplet}">…</p>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>Établissement</h3>
+            <dl class="kv">
+                <dt>Nom</dt><dd th:text="${f.etablissement.nom}">n</dd>
+                <dt>Adresse</dt><dd th:text="${f.etablissement.adresse.formater()}">a</dd>
+                <dt>Email</dt><dd th:text="${f.etablissement.email ?: '—'}">e</dd>
+            </dl>
+        </div>
+        <div class="card">
+            <h3>Montant total</h3>
+            <div class="num" style="font-size:2rem;font-weight:700" th:text="${#numbers.formatDecimal(f.montantTotal, 1, 2, 'COMMA') + ' €'}">0</div>
+            <div class="hint" th:text="${f.transports.size() + ' transport(s)'}"></div>
+            <div class="flash flash-erreur" style="margin:.75rem 0 0" th:if="${f.motifRejet}" th:text="${'Rejetée : ' + f.motifRejet}"></div>
+        </div>
+    </div>
+
+    <div class="card table-wrap">
+        <p class="empty" th:if="${f.transports.isEmpty()}">Les transports ont été libérés suite au rejet.</p>
+        <th:block th:unless="${f.transports.isEmpty()}"><table th:replace="~{facturation/lignes :: lignes(${f.transports})}"></table></th:block>
+    </div>
+
+    <div class="card" th:if="${f.statut.name() != 'ENVOYEE' and f.statut.name() != 'REJETEE'}">
+        <h3>Étape suivante</h3>
+        <form th:if="${f.statut.name() == 'GENEREE'}" class="inline" th:action="@{/facturation/factures/{id}/controler(id=${f.id})}" method="post">
+            <p class="hint">Vérifiez les lignes ci-dessus, puis confirmez le contrôle.</p>
+            <button type="submit" class="btn btn-blue">J'ai contrôlé la facture</button>
+        </form>
+        <div th:if="${f.statut.name() == 'CONTROLEE'}">
+            <form class="inline" th:action="@{/facturation/factures/{id}/valider(id=${f.id})}" method="post">
+                <button type="submit" class="btn">Valider la facture</button>
+            </form>
+            <form class="inline-form" style="margin-top:1rem" th:action="@{/facturation/factures/{id}/rejeter(id=${f.id})}" method="post">
+                <div><label for="motif">Motif du rejet (facture non conforme)</label>
+                    <input type="text" id="motif" name="motif" required></div>
+                <button type="submit" class="btn btn-secondary">Rejeter</button>
+            </form>
+        </div>
+        <form th:if="${f.statut.name() == 'VALIDEE'}" class="inline" th:action="@{/facturation/factures/{id}/transmettre(id=${f.id})}" method="post">
+            <p class="hint" th:text="${'La facture sera envoyée par voie électronique à ' + (f.etablissement.email ?: 'l’établissement') + ' et ses transports passeront à « Facturé ».'}"></p>
+            <button type="submit" class="btn">Transmettre à l'établissement</button>
+        </form>
+    </div>
+</section>
+</body>
+</html>

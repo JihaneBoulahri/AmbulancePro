@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Demande de transport · AmbulancePro</title></head>
+<body>
+<section>
+    <h1 th:text="${urgent} ? 'Saisir un transport urgent' : 'Saisir une demande non urgente'">Saisir</h1>
+    <p class="sub" th:text="${urgent}
+        ? 'Saisie directe par le service planning ; vous passerez ensuite à l’affectation des ressources.'
+        : 'La demande sera traitée par le service planning, qui affectera véhicule et chauffeurs.'">…</p>
+
+    <form th:action="@{${action}}" th:object="${form}" method="post" novalidate>
+        <fieldset>
+            <legend>Établissement de santé</legend>
+            <label for="etablissementId">Établissement demandeur</label>
+            <select id="etablissementId" th:field="*{etablissementId}">
+                <option th:unless="${urgent}" value="">— Établissement inconnu : le créer —</option>
+                <option th:each="e : ${etablissements}" th:value="${e.id}"
+                        th:text="${e.nom + ' (' + e.reference + ')' + (e.statut.name() == 'A_VALIDER' ? ' — à valider' : '')}">Hôpital</option>
+            </select>
+            <div id="nouvel-etab" th:unless="${urgent}">
+                <p class="hint">Le nouvel établissement sera « à valider » par la facturation ; la demande est enregistrée sans attendre.</p>
+                <div class="row">
+                    <div><label for="nouvelEtabReference">Référence</label><input type="text" th:field="*{nouvelEtabReference}" placeholder="ex. CLI-NORD"></div>
+                    <div><label for="nouvelEtabNom">Nom</label><input type="text" th:field="*{nouvelEtabNom}"></div>
+                    <div><label for="nouvelEtabEmail">Email</label><input type="email" th:field="*{nouvelEtabEmail}"></div>
+                    <div><label for="nouvelEtabTelephone">Téléphone</label><input type="text" th:field="*{nouvelEtabTelephone}"></div>
+                </div>
+                <div class="row">
+                    <div><label for="nouvelEtabRue">Rue</label><input type="text" th:field="*{nouvelEtabRue}"></div>
+                    <div><label for="nouvelEtabVille">Ville</label><input type="text" th:field="*{nouvelEtabVille}"></div>
+                    <div><label for="nouvelEtabCodePostal">Code postal</label><input type="text" th:field="*{nouvelEtabCodePostal}"></div>
+                </div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Personne transportée</legend>
+            <div class="row">
+                <div><label for="patientNom">Nom</label><input type="text" th:field="*{patientNom}">
+                    <div class="field-error" th:errors="*{patientNom}"></div></div>
+                <div><label for="patientPrenom">Prénom</label><input type="text" th:field="*{patientPrenom}">
+                    <div class="field-error" th:errors="*{patientPrenom}"></div></div>
+                <div><label for="patientTelephone">Téléphone</label><input type="text" th:field="*{patientTelephone}"></div>
+            </div>
+            <div class="row">
+                <div><label for="patientRue">Adresse du domicile</label><input type="text" th:field="*{patientRue}">
+                    <div class="field-error" th:errors="*{patientRue}"></div></div>
+                <div><label for="patientVille">Ville</label><input type="text" th:field="*{patientVille}">
+                    <div class="field-error" th:errors="*{patientVille}"></div></div>
+                <div><label for="patientCodePostal">Code postal</label><input type="text" th:field="*{patientCodePostal}">
+                    <div class="field-error" th:errors="*{patientCodePostal}"></div></div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Trajet</legend>
+            <div class="row">
+                <div><label for="dateHeurePrevue">Date et heure prévues</label><input type="datetime-local" th:field="*{dateHeurePrevue}">
+                    <div class="field-error" th:errors="*{dateHeurePrevue}"></div></div>
+            </div>
+            <h3 style="margin-top:1rem">Départ <button type="button" class="btn btn-ghost btn-sm" id="copier-domicile">= domicile du patient</button></h3>
+            <div class="row">
+                <div><label for="departRue">Rue</label><input type="text" th:field="*{departRue}">
+                    <div class="field-error" th:errors="*{departRue}"></div></div>
+                <div><label for="departVille">Ville</label><input type="text" th:field="*{departVille}">
+                    <div class="field-error" th:errors="*{departVille}"></div></div>
+                <div><label for="departCodePostal">Code postal</label><input type="text" th:field="*{departCodePostal}">
+                    <div class="field-error" th:errors="*{departCodePostal}"></div></div>
+            </div>
+            <h3 style="margin-top:1rem">Arrivée</h3>
+            <div class="row">
+                <div><label for="arriveeRue">Rue</label><input type="text" th:field="*{arriveeRue}">
+                    <div class="field-error" th:errors="*{arriveeRue}"></div></div>
+                <div><label for="arriveeVille">Ville</label><input type="text" th:field="*{arriveeVille}">
+                    <div class="field-error" th:errors="*{arriveeVille}"></div></div>
+                <div><label for="arriveeCodePostal">Code postal</label><input type="text" th:field="*{arriveeCodePostal}">
+                    <div class="field-error" th:errors="*{arriveeCodePostal}"></div></div>
+            </div>
+        </fieldset>
+
+        <fieldset>
+            <legend>Conditions de transport</legend>
+            <label>Position</label>
+            <div class="checks">
+                <label><input type="radio" th:field="*{position}" value="ASSIS"> Assis</label>
+                <label><input type="radio" th:field="*{position}" value="ALLONGE"> Allongé</label>
+            </div>
+            <label style="margin-top:.8rem">Appareillages médicaux nécessaires</label>
+            <div class="checks">
+                <label th:each="a : ${appareillages}">
+                    <input type="checkbox" th:field="*{appareillageIds}" th:value="${a.id}"> <span th:text="${a.libelle}">O2</span>
+                </label>
+            </div>
+        </fieldset>
+
+        <div class="actions">
+            <button type="submit" class="btn" th:text="${urgent} ? 'Enregistrer et traiter' : 'Enregistrer la demande'">Enregistrer</button>
+            <a class="btn btn-secondary" th:href="@{/}">Annuler</a>
+        </div>
+    </form>
+
+    <script th:inline="none">
+        (function () {
+            var select = document.getElementById('etablissementId');
+            var bloc = document.getElementById('nouvel-etab');
+            function maj() { if (bloc) bloc.style.display = select.value ? 'none' : 'block'; }
+            select.addEventListener('change', maj); maj();
+            document.getElementById('copier-domicile').addEventListener('click', function () {
+                [['patientRue', 'departRue'], ['patientVille', 'departVille'], ['patientCodePostal', 'departCodePostal']]
+                    .forEach(function (p) { document.getElementById(p[1]).value = document.getElementById(p[0]).value; });
+            });
+        })();
+    </script>
+</section>
+</body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Facturation · AmbulancePro</title></head>
+<body>
+<section>
+    <h1>Facturation</h1>
+    <p class="sub">Sélectionnez un établissement : la facture regroupe tous ses transports terminés non facturés.</p>
+
+    <h2>Établissements</h2>
+    <div class="card table-wrap">
+        <table>
+            <thead><tr><th>Établissement</th><th>Référence</th><th>Statut</th><th class="num">Transports à facturer</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="entry : ${aFacturer}" th:with="e=${entry.key}, n=${entry.value}">
+                <td th:text="${e.nom}">nom</td>
+                <td th:text="${e.reference}">ref</td>
+                <td><span class="badge" th:classappend="'b-' + ${e.statut}" th:text="${e.statut.libelle}">s</span></td>
+                <td class="num" th:text="${n}">0</td>
+                <td><a th:if="${n > 0}" class="btn btn-sm btn-blue" th:href="@{/facturation/etablissements/{id}/apercu(id=${e.id})}">Facturer</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Factures</h2>
+    <div class="card table-wrap">
+        <p class="empty" th:if="${factures.isEmpty()}">Aucune facture.</p>
+        <table th:unless="${factures.isEmpty()}">
+            <thead><tr><th>N°</th><th>Date</th><th>Établissement</th><th class="num">Transports</th><th class="num">Montant</th><th>Statut</th></tr></thead>
+            <tbody>
+            <tr th:each="f : ${factures}">
+                <td><a th:href="@{/facturation/factures/{id}(id=${f.id})}" th:text="${f.numero}">FA</a></td>
+                <td th:text="${#temporals.format(f.date, 'dd/MM/yyyy')}">date</td>
+                <td th:text="${f.etablissement.nom}">étab</td>
+                <td class="num" th:text="${f.transports.size()}">0</td>
+                <td class="num" th:text="${#numbers.formatDecimal(f.montantTotal, 1, 2, 'COMMA') + ' €'}">0</td>
+                <td><span class="badge" th:classappend="'b-' + ${f.statut}" th:text="${f.statut.libelle}">s</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

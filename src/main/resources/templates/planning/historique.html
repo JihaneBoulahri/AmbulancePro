@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Toutes les demandes · AmbulancePro</title></head>
+<body>
+<section>
+    <h1>Toutes les demandes</h1>
+    <p class="sub">Historique complet, du plus récent au plus ancien.</p>
+    <div class="card table-wrap">
+        <table>
+            <thead><tr><th>N°</th><th>Prévue le</th><th>Patient</th><th>Établissement</th><th>Saisie par</th><th>Statut</th><th>Transport</th></tr></thead>
+            <tbody>
+            <tr th:each="d : ${demandes}">
+                <td><a th:href="@{/planning/demandes/{id}(id=${d.id})}" th:text="${d.numero}">DT</a>
+                    <span class="badge b-urgent" th:if="${d.urgent}">URGENT</span></td>
+                <td th:text="${#temporals.format(d.dateHeurePrevue, 'dd/MM/yyyy HH:mm')}">date</td>
+                <td th:text="${d.patient.nomComplet}">patient</td>
+                <td th:text="${d.etablissement.nom}">étab</td>
+                <td th:text="${d.urgent} ? ${d.saisieParPlanning.nomComplet} : ${d.saisieParOperateur.nomComplet}">qui</td>
+                <td><span class="badge" th:classappend="'b-' + ${d.statut}" th:text="${d.statut.libelle}">statut</span></td>
+                <td><span th:if="${d.transport}" class="badge" th:classappend="'b-' + ${d.transport.statut}" th:text="${d.transport.statut.libelle}"></span>
+                    <span th:if="${d.transmission}" class="hint" th:text="${d.transmission.partenaire.nom}"></span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

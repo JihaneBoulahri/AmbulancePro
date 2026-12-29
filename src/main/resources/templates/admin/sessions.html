@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Sessions · AmbulancePro</title></head>
+<body>
+<section>
+    <h1>Sessions</h1>
+    <p class="sub">Les 100 dernières connexions (entité Session du diagramme de classes).</p>
+    <div class="card table-wrap">
+        <table>
+            <thead><tr><th>Utilisateur</th><th>Début</th><th>Fin</th><th>Expiration</th><th>Adresse IP</th><th>État</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${sessions}">
+                <td th:text="${s.utilisateur.login}">login</td>
+                <td th:text="${#temporals.format(s.dateDebut, 'dd/MM/yyyy HH:mm:ss')}">début</td>
+                <td th:text="${s.dateFin != null ? #temporals.format(s.dateFin, 'dd/MM/yyyy HH:mm:ss') : '—'}">fin</td>
+                <td th:text="${#temporals.format(s.dateExpiration, 'dd/MM/yyyy HH:mm')}">exp</td>
+                <td th:text="${s.adresseIp}">ip</td>
+                <td><span th:if="${s.estValide()}" class="badge b-EN_COURS">ouverte</span>
+                    <span th:unless="${s.estValide()}" class="badge">fermée</span></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>
+</body>
+</html>

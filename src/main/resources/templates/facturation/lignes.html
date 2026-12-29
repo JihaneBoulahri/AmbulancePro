@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<table th:fragment="lignes(transports)">
+    <thead><tr><th>Demande</th><th>Date</th><th>Patient</th><th>Trajet</th><th>Conditions</th><th>Retard</th><th class="num">Montant</th></tr></thead>
+    <tbody>
+    <tr th:each="t : ${transports}">
+        <td><span th:text="${t.demande.numero}">DT</span> <span class="badge b-urgent" th:if="${t.demande.urgent}">URGENT</span></td>
+        <td th:text="${#temporals.format(t.demande.dateHeurePrevue, 'dd/MM/yyyy HH:mm')}">date</td>
+        <td th:text="${t.demande.patient.nomComplet}">patient</td>
+        <td th:text="${t.demande.depart.ville + ' → ' + t.demande.arrivee.ville}">trajet</td>
+        <td><span th:text="${t.demande.condition.position.libelle}"></span>
+            <span class="hint" th:each="a : ${t.demande.condition.appareillages}" th:text="${' · ' + a.libelle}"></span></td>
+        <td th:text="${t.retardMinutes != null ? t.retardMinutes + ' min' : '—'}">—</td>
+        <td class="num" th:text="${#numbers.formatDecimal(t.montant, 1, 2, 'COMMA') + ' €'}">0</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

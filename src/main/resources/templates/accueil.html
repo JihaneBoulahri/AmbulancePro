@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Tableau de bord · AmbulancePro</title></head>
+<body>
+<section>
+    <h1>Bonjour <span th:text="${employeCourant}">…</span></h1>
+    <p class="sub">Voici ce qui vous attend aujourd'hui.</p>
+
+    <div sec:authorize="hasRole('OPERATEUR')">
+        <h2>Opérateur</h2>
+        <div class="grid">
+            <a class="card stat" th:href="@{/operateur/demandes/nouvelle}">
+                <div class="num">+</div><div class="lbl">Saisir une demande non urgente</div>
+            </a>
+            <a class="card stat" th:href="@{/operateur}">
+                <div class="num">↗</div><div class="lbl">Suivre mes demandes</div>
+            </a>
+        </div>
+    </div>
+
+    <div sec:authorize="hasRole('PLANNING')">
+        <h2>Service planning</h2>
+        <div class="grid">
+            <a class="card stat" th:href="@{/planning}">
+                <div class="num" th:text="${aTraiter}">0</div><div class="lbl">demandes à traiter</div>
+            </a>
+            <a class="card stat" th:href="@{/planning/urgence}">
+                <div class="num" style="color:var(--primary)">!</div><div class="lbl">Saisir un transport urgent</div>
+            </a>
+            <div class="card stat">
+                <div class="num" th:text="${planifies}">0</div><div class="lbl">transports planifiés</div>
+            </div>
+            <div class="card stat">
+                <div class="num" th:text="${enCours}">0</div><div class="lbl">transports en cours</div>
+            </div>
+        </div>
+    </div>
+
+    <div sec:authorize="hasRole('CHAUFFEUR')">
+        <h2>Chauffeur</h2>
+        <div class="grid">
+            <a class="card stat" th:href="@{/chauffeur}">
+                <div class="num" th:text="${mesTransports}">0</div><div class="lbl">transports à réaliser</div>
+            </a>
+        </div>
+    </div>
+
+    <div sec:authorize="hasRole('FACTURATION')">
+        <h2>Service facturation</h2>
+        <div class="grid">
+            <a class="card stat" th:href="@{/facturation}">
+                <div class="num" th:text="${aFacturer}">0</div><div class="lbl">transports terminés à facturer</div>
+            </a>
+            <a class="card stat" th:href="@{/facturation}">
+                <div class="num" th:text="${facturesOuvertes}">0</div><div class="lbl">factures à contrôler, valider ou transmettre</div>
+            </a>
+            <a class="card stat" th:href="@{/facturation/etablissements}">
+                <div class="num" th:text="${creationsAValider}">0</div><div class="lbl">établissements à valider</div>
+            </a>
+        </div>
+    </div>
+
+    <div sec:authorize="hasRole('ADMIN')">
+        <h2>Administration</h2>
+        <div class="grid">
+            <a class="card stat" th:href="@{/admin/comptes}">
+                <div class="num">👤</div><div class="lbl">Comptes et rôles</div>
+            </a>
+            <a class="card stat" th:href="@{/messages}">
+                <div class="num" th:text="${messages}">0</div><div class="lbl">messages envoyés</div>
+            </a>
+        </div>
+    </div>
+</section>
+</body>
+</html>

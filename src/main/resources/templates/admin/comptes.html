@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Comptes · AmbulancePro</title></head>
+<body>
+<section>
+    <h1>Comptes et rôles</h1>
+    <p class="sub">Chaque employé se connecte avec son compte ; le rôle détermine les écrans accessibles.</p>
+
+    <div class="card table-wrap">
+        <table>
+            <thead><tr><th>Login</th><th>Employé</th><th>Rôles</th><th>Dernière connexion</th><th>État</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="u : ${comptes}">
+                <td th:text="${u.login}">login</td>
+                <td><span th:text="${u.employe.nomComplet}">nom</span>
+                    <div class="hint" th:text="${u.employe.matricule}"></div></td>
+                <td><span class="role-chip" th:each="r : ${u.roles}" th:text="${r.libelle}" style="margin-right:.25rem">r</span></td>
+                <td th:text="${u.derniereConnexion != null ? #temporals.format(u.derniereConnexion, 'dd/MM/yyyy HH:mm') : 'jamais'}">—</td>
+                <td><span th:if="${u.actif}" class="badge b-VALIDE">actif</span>
+                    <span th:unless="${u.actif}" class="badge b-bloque" th:text="${'bloqué (' + u.nbEchecsConnexion + ' échecs)'}">bloqué</span></td>
+                <td>
+                    <form th:if="${u.actif}" class="inline" th:action="@{/admin/comptes/{id}/bloquer(id=${u.id})}" method="post">
+                        <button type="submit" class="btn btn-ghost btn-sm">Bloquer</button></form>
+                    <form th:unless="${u.actif}" class="inline" th:action="@{/admin/comptes/{id}/debloquer(id=${u.id})}" method="post">
+                        <button type="submit" class="btn btn-sm btn-blue">Débloquer</button></form>
+                    <details style="margin-top:.35rem">
+                        <summary class="hint" style="cursor:pointer">Nouveau mot de passe</summary>
+                        <form class="inline-form" style="margin-top:.4rem" th:action="@{/admin/comptes/{id}/mot-de-passe(id=${u.id})}" method="post">
+                            <div><input type="password" name="nouveau" minlength="8" required autocomplete="new-password" placeholder="8 caractères min."></div>
+                            <button type="submit" class="btn btn-secondary btn-sm">Changer</button>
+                        </form>
+                    </details>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2>Créer un employé et son compte</h2>
+    <form class="card" th:action="@{/admin/comptes}" th:object="${form}" method="post" novalidate>
+        <div class="row">
+            <div><label for="matricule">Matricule</label><input type="text" th:field="*{matricule}">
+                <div class="field-error" th:errors="*{matricule}"></div></div>
+            <div><label for="nom">Nom</label><input type="text" th:field="*{nom}">
+                <div class="field-error" th:errors="*{nom}"></div></div>
+            <div><label for="prenom">Prénom</label><input type="text" th:field="*{prenom}">
+                <div class="field-error" th:errors="*{prenom}"></div></div>
+        </div>
+        <div class="row">
+            <div><label for="email">Email</label><input type="email" th:field="*{email}">
+                <div class="field-error" th:errors="*{email}"></div></div>
+            <div><label for="telephone">Téléphone</label><input type="text" th:field="*{telephone}"></div>
+            <div><label for="typeEmploye">Métier</label>
+                <select th:field="*{typeEmploye}">
+                    <option value="">— choisir —</option>
+                    <option th:each="t : ${types}" th:value="${t}" th:text="${t.libelle}"></option>
+                </select>
+                <div class="field-error" th:errors="*{typeEmploye}"></div></div>
+        </div>
+        <div style="margin-top:.8rem">
+            <label>Permis (chauffeurs)</label>
+            <div class="checks">
+                <label th:each="p : ${permis}"><input type="checkbox" th:field="*{permisIds}" th:value="${p.id}">
+                    <span th:text="${p.categorie + ' — ' + p.libelle}">B</span></label>
+            </div>
+        </div>
+        <div class="row" style="margin-top:.8rem">
+            <div><label for="login">Login</label><input type="text" th:field="*{login}" autocomplete="off">
+                <div class="field-error" th:errors="*{login}"></div></div>
+            <div><label for="motDePasse">Mot de passe initial</label><input type="password" th:field="*{motDePasse}" autocomplete="new-password">
+                <div class="field-error" th:errors="*{motDePasse}"></div></div>
+            <div style="align-self:end"><div class="checks"><label><input type="checkbox" th:field="*{admin}"> aussi administrateur</label></div></div>
+        </div>
+        <div class="actions"><button type="submit" class="btn">Créer le compte</button></div>
+    </form>
+</section>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Traiter une demande · AmbulancePro</title></head>
+<body>
+<section>
+    <p><a th:href="@{/planning}">← Demandes à traiter</a></p>
+    <h1>Demande <span th:text="${d.numero}">DT</span>
+        <span class="badge b-urgent" th:if="${d.urgent}">URGENT</span>
+        <span class="badge" th:classappend="'b-' + ${d.statut}" th:text="${d.statut.libelle}">statut</span></h1>
+    <p class="sub" th:text="${'Saisie le ' + #temporals.format(d.dateSaisie, 'dd/MM/yyyy HH:mm') + ' par '
+        + (d.urgent ? d.saisieParPlanning.nomComplet : d.saisieParOperateur.nomComplet)}">…</p>
+
+    <div class="grid-2">
+        <div class="card">
+            <h3>Transport demandé</h3>
+            <dl class="kv">
+                <dt>Prévu le</dt><dd th:text="${#temporals.format(d.dateHeurePrevue, 'EEEE dd/MM/yyyy à HH:mm')}">date</dd>
+                <dt>Départ</dt><dd th:text="${d.depart.formater()}">départ</dd>
+                <dt>Arrivée</dt><dd th:text="${d.arrivee.formater()}">arrivée</dd>
+                <dt>Position</dt><dd th:text="${d.condition.position.libelle}">assis</dd>
+                <dt>Appareillages</dt>
+                <dd><span th:if="${d.condition.appareillages.isEmpty()}">aucun</span>
+                    <span th:each="a, it : ${d.condition.appareillages}" th:text="${a.libelle + (it.last ? '' : ', ')}"></span></dd>
+            </dl>
+        </div>
+        <div class="card">
+            <h3>Patient et établissement</h3>
+            <dl class="kv">
+                <dt>Patient</dt><dd th:text="${d.patient.nomComplet}">patient</dd>
+                <dt>Domicile</dt><dd th:text="${d.patient.domicile.formater()}">domicile</dd>
+                <dt>Téléphone</dt><dd th:text="${d.patient.telephone ?: '—'}">tel</dd>
+                <dt>Établissement</dt><dd><span th:text="${d.etablissement.nom}">étab</span>
+                    <span class="badge b-A_VALIDER" th:if="${d.etablissement.statut.name() == 'A_VALIDER'}">à valider</span></dd>
+                <dt>Email</dt><dd th:text="${d.etablissement.email ?: '—'}">email</dd>
+            </dl>
+        </div>
+    </div>
+
+    <!-- Already processed: show the outcome -->
+    <div class="card" th:if="${d.transport}">
+        <h3>Transport planifié <span class="badge" th:classappend="'b-' + ${d.transport.statut}" th:text="${d.transport.statut.libelle}"></span></h3>
+        <dl class="kv">
+            <dt>Véhicule</dt><dd th:text="${d.transport.vehicule.immatriculation + ' — ' + d.transport.vehicule.type.libelle}">v</dd>
+            <dt>Chauffeur principal</dt><dd th:text="${d.transport.principal.nomComplet}">p</dd>
+            <dt>Chauffeur remplaçant</dt><dd th:text="${d.transport.remplacant.nomComplet}">r</dd>
+            <dt>Montant</dt><dd th:text="${#numbers.formatDecimal(d.transport.montant, 1, 2, 'COMMA') + ' €'}">0</dd>
+        </dl>
+    </div>
+    <div class="card" th:if="${d.transmission}">
+        <h3>Transmise à une entreprise partenaire</h3>
+        <dl class="kv">
+            <dt>Partenaire</dt><dd th:text="${d.transmission.partenaire.nom}">p</dd>
+            <dt>Le</dt><dd th:text="${#temporals.format(d.transmission.dateTransmission, 'dd/MM/yyyy HH:mm')}">date</dd>
+            <dt>Motif</dt><dd th:text="${d.transmission.motif}">motif</dd>
+        </dl>
+    </div>
+
+    <!-- To process -->
+    <div th:if="${d.estATraiter()}">
+        <form th:if="${d.statut.name() == 'ENREGISTREE'}" th:action="@{/planning/demandes/{id}/prendre(id=${d.id})}" method="post" class="actions" style="margin-top:0">
+            <button type="submit" class="btn btn-secondary">Prendre en charge</button>
+            <span class="hint">Signale aux autres agents que vous traitez cette demande.</span>
+        </form>
+
+        <ol class="steps">
+            <li class="card">
+                <h3>Rechercher un véhicule</h3>
+                <p class="hint">Véhicules en service qui acceptent la position, ont les appareillages demandés et sont libres à ±2 h.</p>
+                <p class="empty" th:if="${vehicules.isEmpty()}">Aucun véhicule compatible n'est disponible.</p>
+                <div class="option-list">
+                    <a th:each="v : ${vehicules}" class="option" th:href="@{/planning/demandes/{id}(id=${d.id}, vehicule=${v.id})}"
+                       th:classappend="${vehiculeChoisi != null and vehiculeChoisi.id == v.id} ? 'choisi'"
+                       th:attr="aria-current=${vehiculeChoisi != null and vehiculeChoisi.id == v.id} ? 'true' : null">
+                        <span class="pastille"></span>
+                            <span><strong th:text="${v.immatriculation}">AB-123</strong> — <span th:text="${v.type.libelle}">VSL</span>
+                                <span class="hint" th:text="${' · permis ' + v.permisRequis.categorie}"></span><br>
+                                <span class="hint">Équipé :
+                                    <span th:if="${v.appareillages.isEmpty()}">rien</span>
+                                    <span th:each="a, it : ${v.appareillages}" th:text="${a.libelle + (it.last ? '' : ', ')}"></span></span></span>
+                    </a>
+                </div>
+            </li>
+
+            <li class="card" th:if="${vehiculeChoisi}">
+                <h3>Affecter chauffeur principal et remplaçant</h3>
+                <p class="hint" th:text="${'Chauffeurs libres ayant le permis ' + vehiculeChoisi.permisRequis.categorie + ' exigé par le véhicule ' + vehiculeChoisi.immatriculation + '.'}">…</p>
+                <p class="empty" th:if="${chauffeurs.size() < 2}">Il faut au moins deux chauffeurs disponibles avec ce permis.</p>
+                <form th:unless="${chauffeurs.size() < 2}" th:action="@{/planning/demandes/{id}/affecter(id=${d.id})}" method="post">
+                    <input type="hidden" name="vehiculeId" th:value="${vehiculeChoisi.id}">
+                    <div class="row">
+                        <div><label for="principalId">Chauffeur principal</label>
+                            <select id="principalId" name="principalId" required>
+                                <option value="">— choisir —</option>
+                                <option th:each="c : ${chauffeurs}" th:value="${c.id}" th:text="${c.nomComplet}"></option>
+                            </select></div>
+                        <div><label for="remplacantId">Chauffeur remplaçant</label>
+                            <select id="remplacantId" name="remplacantId" required>
+                                <option value="">— choisir —</option>
+                                <option th:each="c : ${chauffeurs}" th:value="${c.id}" th:text="${c.nomComplet}"></option>
+                            </select></div>
+                    </div>
+                    <div class="actions">
+                        <button type="submit" class="btn">Affecter et envoyer la confirmation</button>
+                    </div>
+                </form>
+            </li>
+        </ol>
+
+        <div class="card">
+            <h3>Affectation impossible ?</h3>
+            <p class="hint">Si aucun véhicule ou chauffeur ne peut être affecté, transmettez la demande à une entreprise partenaire.</p>
+            <form class="inline-form" th:action="@{/planning/demandes/{id}/transmettre(id=${d.id})}" method="post">
+                <div><label for="partenaireId">Entreprise partenaire</label>
+                    <select id="partenaireId" name="partenaireId" required>
+                        <option value="">— choisir —</option>
+                        <option th:each="p : ${partenaires}" th:value="${p.id}" th:text="${p.nom}"></option>
+                    </select></div>
+                <div><label for="motif">Motif</label>
+                    <input type="text" id="motif" name="motif" placeholder="Aucun véhicule ou chauffeur disponible"></div>
+                <button type="submit" class="btn btn-secondary">Transmettre</button>
+            </form>
+        </div>
+    </div>
+</section>
+</body>
+</html>

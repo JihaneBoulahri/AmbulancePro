@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: page(~{::title}, ~{::section})}">
+<head><title>Facturer · AmbulancePro</title></head>
+<body>
+<section>
+    <p><a th:href="@{/facturation}">← Facturation</a></p>
+    <h1 th:text="${'Facturer ' + etablissement.nom}">Facturer</h1>
+    <p class="sub">Transports terminés et non encore facturés.</p>
+    <div class="card table-wrap">
+        <p class="empty" th:if="${transports.isEmpty()}">Rien à facturer pour cet établissement.</p>
+        <th:block th:unless="${transports.isEmpty()}"><table th:replace="~{facturation/lignes :: lignes(${transports})}"></table></th:block>
+    </div>
+    <div class="actions" th:unless="${transports.isEmpty()}">
+        <form class="inline" th:action="@{/facturation/etablissements/{id}/generer(id=${etablissement.id})}" method="post">
+            <button type="submit" class="btn" th:text="${'Générer la facture (' + #numbers.formatDecimal(total, 1, 2, 'COMMA') + ' €)'}">Générer</button>
+        </form>
+    </div>
+</section>
+</body>
+</html>
